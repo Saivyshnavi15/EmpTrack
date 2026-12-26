@@ -33,4 +33,4 @@ USER emptrack
 ENV PORT=8081
 EXPOSE 8081
 
-ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT} -Xmx512m -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT} -Xms128m -Xmx320m -XX:+UseSerialGC -jar app.jar"]
