@@ -1,0 +1,28 @@
+#!/bin/sh
+# ----------------------------------------------------------------------------
+# EmpTrack Maven Wrapper (POSIX shell)
+# Uses local Maven if installed; otherwise downloads Maven from maven-wrapper.properties
+# ----------------------------------------------------------------------------
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROPS_FILE="$SCRIPT_DIR/.mvn/wrapper/maven-wrapper.properties"
+
+if command -v mvn >/dev/null 2>&1; then
+    exec mvn -f "$SCRIPT_DIR/pom.xml" "$@"
+fi
+
+DIST_URL="$(grep '^distributionUrl=' "$PROPS_FILE" | cut -d'=' -f2-)"
+MVN_HOME="${HOME}/.m2/wrapper/dists/apache-maven-3.9.9"
+MVN_BIN="$MVN_HOME/apache-maven-3.9.9/bin/mvn"
+
+if [ ! -x "$MVN_BIN" ]; then
+    echo "Downloading Apache Maven from $DIST_URL ..."
+    mkdir -p "$MVN_HOME"
+    TMP_ZIP="$(mktemp)"
+    curl -fsSL "$DIST_URL" -o "$TMP_ZIP"
+    unzip -q -o "$TMP_ZIP" -d "$MVN_HOME"
+    rm -f "$TMP_ZIP"
+fi
+
+exec "$MVN_BIN" -f "$SCRIPT_DIR/pom.xml" "$@"

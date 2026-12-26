@@ -1,0 +1,289 @@
+{
+  "info": {
+    "name": "EmpTrack - Employee Management System API",
+    "description": "Complete Postman collection for EmpTrack REST APIs. Authentication uses HttpOnly JWT cookie (`EMPTRACK_TOKEN`) paired with CSRF protection (`XSRF-TOKEN` cookie / `X-XSRF-TOKEN` header). Run 'Get CSRF Token' first or let the pre-request/test scripts manage the token automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081/api" },
+    { "key": "xsrfToken", "value": "" },
+    { "key": "adminEmail", "value": "admin@emptrack.example" },
+    { "key": "adminPassword", "value": "REPLACE_WITH_DEMO_ADMIN_PASSWORD" },
+    { "key": "employeeEmail", "value": "employee@emptrack.example" },
+    { "key": "employeePassword", "value": "REPLACE_WITH_DEMO_EMPLOYEE_PASSWORD" },
+    { "key": "employeeId", "value": "1" },
+    { "key": "departmentId", "value": "1" },
+    { "key": "userId", "value": "2" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Get CSRF Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.token) {",
+                  "  pm.collectionVariables.set('xsrfToken', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/csrf"
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login (Employee)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{employeeEmail}}\",\n  \"password\": \"{{employeePassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{employeePassword}}\",\n  \"newPassword\": \"NewStrongPass@2026\",\n  \"confirmPassword\": \"NewStrongPass@2026\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/change-password"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Employees (Admin)",
+      "item": [
+        {
+          "name": "List Employees (Search, Filter, Sort, Page)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees?search=&departmentId=&status=&sortBy=salary&sortDir=desc&page=0&size=10"
+          }
+        },
+        {
+          "name": "Get Employee by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees/{{employeeId}}"
+          }
+        },
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Kiran\",\n  \"lastName\": \"Deshmukh\",\n  \"email\": \"kiran.deshmukh@emptrack.example\",\n  \"phoneNumber\": \"9876501234\",\n  \"gender\": \"MALE\",\n  \"departmentId\": 2,\n  \"designation\": \"Java Developer\",\n  \"salary\": 65000.00,\n  \"joiningDate\": \"2025-04-01\",\n  \"employmentStatus\": \"ACTIVE\",\n  \"address\": \"Baner, Pune, Maharashtra\",\n  \"createLoginAccount\": false\n}"
+            },
+            "url": "{{baseUrl}}/employees"
+          }
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Kiran\",\n  \"lastName\": \"Deshmukh\",\n  \"email\": \"kiran.deshmukh@emptrack.example\",\n  \"phoneNumber\": \"9876501234\",\n  \"gender\": \"MALE\",\n  \"departmentId\": 2,\n  \"designation\": \"Senior Java Developer\",\n  \"salary\": 78000.00,\n  \"joiningDate\": \"2025-04-01\",\n  \"employmentStatus\": \"ACTIVE\",\n  \"address\": \"Baner, Pune, Maharashtra\"\n}"
+            },
+            "url": "{{baseUrl}}/employees/{{employeeId}}"
+          }
+        },
+        {
+          "name": "Export Employees CSV",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees/export?status=ACTIVE"
+          }
+        },
+        {
+          "name": "Delete Employee",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }],
+            "url": "{{baseUrl}}/employees/{{employeeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Departments (Admin)",
+      "item": [
+        { "name": "List Departments", "request": { "method": "GET", "url": "{{baseUrl}}/departments" } },
+        { "name": "Get Department Details", "request": { "method": "GET", "url": "{{baseUrl}}/departments/{{departmentId}}" } },
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"Product Design\",\n  \"description\": \"UI/UX design, user research, and design systems.\"\n}"
+            },
+            "url": "{{baseUrl}}/departments"
+          }
+        },
+        {
+          "name": "Update Department",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"Product Design\",\n  \"description\": \"Updated department description.\"\n}"
+            },
+            "url": "{{baseUrl}}/departments/{{departmentId}}"
+          }
+        },
+        {
+          "name": "Delete Department",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }],
+            "url": "{{baseUrl}}/departments/{{departmentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Dashboard (Admin)",
+      "item": [
+        { "name": "Dashboard Statistics", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/statistics" } },
+        { "name": "Recent Employees", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/recent-employees?limit=5" } },
+        { "name": "Department Distribution", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/department-distribution" } },
+        { "name": "Joining Trends", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/joining-trends" } }
+      ]
+    },
+    {
+      "name": "5. Salary Analytics (Admin)",
+      "item": [
+        { "name": "Salary Statistics", "request": { "method": "GET", "url": "{{baseUrl}}/salaries/statistics" } },
+        { "name": "Department-wise Salaries", "request": { "method": "GET", "url": "{{baseUrl}}/salaries/department-wise" } },
+        { "name": "Active Employee Salaries", "request": { "method": "GET", "url": "{{baseUrl}}/salaries/employees" } }
+      ]
+    },
+    {
+      "name": "6. User Accounts (Admin)",
+      "item": [
+        { "name": "List Users", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" } },
+        {
+          "name": "Create Employee Login Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": 3,\n  \"password\": \"TempPass@2026\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/users"
+          }
+        },
+        {
+          "name": "Toggle Account Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": false\n}"
+            },
+            "url": "{{baseUrl}}/admin/users/{{userId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Self-Service Profile",
+      "item": [
+        { "name": "Get My Profile", "request": { "method": "GET", "url": "{{baseUrl}}/profile/me" } },
+        {
+          "name": "Update My Phone Number",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"9876543299\"\n}"
+            },
+            "url": "{{baseUrl}}/profile/me/phone"
+          }
+        },
+        { "name": "Get My Salary", "request": { "method": "GET", "url": "{{baseUrl}}/profile/me/salary" } }
+      ]
+    }
+  ]
+}
